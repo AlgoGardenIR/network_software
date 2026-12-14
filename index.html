@@ -182,6 +182,7 @@ body { height:100vh; height:100svh; overflow:hidden; }
 
 /* Lesson details are composed as a compact, non-scrolling screen. */
 #lesson { padding-bottom:0; display:flex; flex-direction:column; }
+#lesson .l-grid { grid-template-columns:minmax(0,1fr); }
 .topbar { flex:none; padding-block:.35rem; }
 .back-btn { padding:.38rem .8rem; font-size:.82rem; }
 .crumb { font-size:.78rem; max-width:55%; }
@@ -265,6 +266,14 @@ body { height:100vh; height:100svh; overflow:hidden; }
   .l-hero { padding-block:.2rem .35rem; }
   .panel { padding:.55rem; }
 }
+
+/* External lesson: load the src in an iframe without reloading the parent page. */
+.external-lesson{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--ink);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.external-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.45rem .8rem;background:rgba(8,14,30,.97);border-bottom:1px solid var(--line);color:var(--text)}
+.external-toolbar span{color:var(--cyan);font-weight:700;font-size:.9rem}
+.external-toolbar .back-btn{background:rgba(15,24,54,.9);border:1px solid var(--line);color:var(--text)}
+#externalFrame{display:block;flex:1 1 auto;width:100%;height:0;min-height:0;border:0;background:#060a14}
+@media(max-width:600px){.external-toolbar{padding:.35rem .5rem}.external-toolbar .back-btn{font-size:.72rem;padding:.32rem .6rem}.external-toolbar span{font-size:.78rem}}
 </style>
 
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -285,62 +294,46 @@ body { height:100vh; height:100svh; overflow:hidden; }
   <section id="lesson" class="view" hidden></section>
 </main>
 
+<section id="externalLesson" class="external-lesson" hidden aria-label="فضای آموزشی درس">
+  <div class="external-toolbar">
+    <button type="button" class="back-btn" id="externalBack">بازگشت به لیست پایه‌ها</button>
+    <span>دانش فنی پایه</span>
+  </div>
+  <iframe id="externalFrame" title="صفحه دانش فنی پایه" loading="eager"></iframe>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ---------------- Data ---------------- */
 var GRADES=[
  {id:'ten',name:'پایه دهم',n:'۱۰',color:'#52d6ff',blurb:'سخت‌افزار، سیستم‌عامل و اولین برنامه‌ها',lessons:[
   {id:'basic-tech',src:'10/danesh_fani/index.html',title:'دانش فنی پایه',kind:'تخصصی',desc:'آشنایی با مفاهیم پایه فناوری، ایمنی در محیط کار و ابزارهایی که هر فناور رایانه باید بشناسد.',
-   topics:['ایمنی و بهداشت در محیط کار','مفاهیم پایه برق و الکترونیک','شناخت قطعات و ابزارهای کارگاه','اصول گزارش‌نویسی فنی'],
-   skills:['کار با ابزار','رعایت ایمنی','گزارش‌نویسی'],
    term:['$ safety --check','✔ ground strap connected','$ tools --list','multimeter  screwdriver  anti-static-mat','$ report --new','✔ report.docx created']},
   {id:'install-os',src:'#lesson-ten-install-os',title:'نصب و راه‌اندازی سیستم‌های رایانه‌ای',kind:'مهارتی',desc:'از شناخت سخت‌افزار تا نصب سیستم‌عامل، درایور و نرم‌افزارهای کاربردی روی یک رایانه واقعی.',
-   topics:['اجزای داخلی رایانه و اتصال آن‌ها','تنظیمات BIOS و UEFI','پارتیشن‌بندی و نصب ویندوز و لینوکس','نصب درایور و عیب‌یابی اولیه'],
-   skills:['مونتاژ رایانه','نصب سیستم‌عامل','عیب‌یابی'],
    term:['$ lsblk','sda   476G  disk','$ install --os linux','[#####-----] partitioning...','[##########] copying files','✔ boot ok']},
   {id:'innovation',src:'#lesson-ten-innovation',title:'کارگاه نوآوری و کارآفرینی',kind:'مهارتی',desc:'ایده‌پردازی، حل مسئله و تبدیل یک ایده فناورانه به محصولی که بتوان عرضه کرد.',
-   topics:['روش‌های ایده‌پردازی','شناخت نیاز مشتری و بازار','ساخت نمونه اولیه','ارائه ایده در جمع'],
-   skills:['حل مسئله','کار گروهی','ارائه'],
    term:['$ idea --new "smart lab"','problem : لاگ ورود به کارگاه دستی است','solution: ثبت خودکار با QR','$ prototype --start','✔ demo ready']},
   {id:'programming-basics',src:'#lesson-ten-programming-basics',title:'مبانی برنامه‌نویسی',kind:'تخصصی',desc:'منطق، الگوریتم و نوشتن اولین برنامه‌ها با متغیر، شرط و حلقه.',
-   topics:['الگوریتم و فلوچارت','متغیر و انواع داده','شرط‌ها و حلقه‌ها','تابع و رفع خطا'],
-   skills:['الگوریتم‌نویسی','کدنویسی','اشکال‌زدایی'],
    term:['>>> for i in range(3):','...     print("سلام", i)','سلام 0','سلام 1','سلام 2','>>> # first program done']}
  ]},
  {id:'eleven',name:'پایه یازدهم',n:'۱۱',color:'#a994ff',blurb:'شبکه، وب و داده',lessons:[
   {id:'content-dev',src:'#lesson-eleven-content-dev',title:'تولید محتوای الکترونیک و برنامه‌سازی',kind:'تخصصی',desc:'ساخت محتوای چندرسانه‌ای و برنامه‌های کاربردی ساده که بتوان به دیگران تحویل داد.',
-   topics:['طراحی محتوای چندرسانه‌ای','ساخت برنامه‌های کاربردی ساده','کار با فایل و داده','آزمون و انتشار برنامه'],
-   skills:['تولید محتوا','برنامه‌سازی','آزمون نرم‌افزار'],
    term:['$ app new notes','✔ project created','$ app run','listening on http://localhost:3000','$ app test','✔ 12 tests passed']},
   {id:'networks',src:'#lesson-eleven-networks',title:'شبکه‌های رایانه‌ای',kind:'تخصصی',desc:'می‌فهمید داده چگونه از یک رایانه به رایانه دیگر می‌رسد و یک شبکه کوچک را خودتان راه می‌اندازید.',
-   topics:['مدل OSI و TCP/IP','آدرس‌دهی IP و زیرشبکه','کابل‌کشی و کار با سوئیچ','راه‌اندازی شبکه خانگی و اداری'],
-   skills:['کابل‌کشی','آدرس‌دهی','راه‌اندازی شبکه'],
    term:['$ ip addr','inet 192.168.1.20/24','$ ping 192.168.1.1','64 bytes: time=0.6 ms','64 bytes: time=0.5 ms','✔ gateway reachable']},
   {id:'web-design',src:'#lesson-eleven-web-design',title:'طراحی صفحات وب',kind:'مهارتی',desc:'ساخت صفحه‌های وب واکنش‌گرا با HTML، CSS و جاوااسکریپت.',
-   topics:['ساختار صفحه با HTML','ظاهر و چیدمان با CSS','تعامل با جاوااسکریپت','انتشار سایت'],
-   skills:['HTML و CSS','طراحی واکنش‌گرا','جاوااسکریپت'],
    term:['<h1>سلام دنیا</h1>','<button id="go">شروع</button>','$ open index.html','✔ page rendered','$ resize --width 400','✔ layout adapts']},
   {id:'databases',src:'#lesson-eleven-databases',title:'پایگاه داده',kind:'تخصصی',desc:'ذخیره، جست‌وجو و مرتب‌سازی اطلاعات با جدول‌ها و زبان SQL.',
-   topics:['جدول، کلید و ارتباط‌ها','نوشتن پرس‌وجو با SQL','نرمال‌سازی داده','پشتیبان‌گیری'],
-   skills:['طراحی جدول','SQL','پشتیبان‌گیری'],
    term:['sql> SELECT name, grade','   > FROM students','   > WHERE grade >= 18;','name      grade','Sara      19.5','Ali       18.0','✔ 2 rows']}
  ]},
  {id:'twelve',name:'پایه دوازدهم',n:'۱۲',color:'#ffb857',blurb:'امنیت، پروژه و ورود به بازار کار',lessons:[
   {id:'oop',src:'#lesson-twelve-oop',title:'برنامه‌نویسی شیءگرا',kind:'تخصصی',desc:'سازمان‌دهی برنامه‌های بزرگ با کلاس و شیء تا نگهداری آن‌ها ساده بماند.',
-   topics:['کلاس و شیء','وراثت و چندریختی','مدیریت خطا','ساخت یک برنامه چندفایلی'],
-   skills:['طراحی کلاس','کد تمیز','کار با گیت'],
    term:['class Student:','    def __init__(self, name): self.name = name','s = Student("Sara")','print(s.name)','Sara','✔ object created']},
   {id:'net-security',src:'#lesson-twelve-net-security',title:'مدیریت و امنیت شبکه',kind:'تخصصی',desc:'مدیریت کاربران و سرویس‌ها، فایروال و محافظت از شبکه در برابر خطرهای رایج.',
-   topics:['مدیریت کاربران و دسترسی‌ها','سرویس‌های شبکه','فایروال و فیلتر بسته‌ها','پشتیبان‌گیری و پایش'],
-   skills:['مدیریت سرور','فایروال','پایش شبکه'],
    term:['$ ufw status','Status: active','22/tcp   ALLOW','$ ufw deny 23/tcp','✔ rule added','$ log --tail','no suspicious logins']},
   {id:'software-project',src:'#lesson-twelve-software-project',title:'پروژه نرم‌افزاری',kind:'مهارتی',desc:'یک نرم‌افزار کامل را از تحلیل نیاز تا تحویل، به‌صورت گروهی می‌سازید.',
-   topics:['تحلیل نیاز و طراحی','تقسیم کار در تیم','پیاده‌سازی و آزمون','مستندسازی و تحویل'],
-   skills:['کار تیمی','مستندسازی','تحویل پروژه'],
    term:['$ git switch -c feature/login','$ git commit -m "add login"','$ git push','✔ pull request opened','$ review --approve','✔ merged']},
   {id:'internship',src:'#lesson-twelve-internship',title:'کارورزی',kind:'مهارتی',desc:'تجربه کار در محیط واقعی و آشنایی با انتظارهای بازار کار.',
-   topics:['آشنایی با محیط کار','انجام یک وظیفه واقعی','گزارش روزانه','ارزیابی و بازخورد'],
-   skills:['مسئولیت‌پذیری','ارتباط حرفه‌ای','رزومه‌نویسی'],
    term:['$ task --today','1. تعویض سوئیچ اتاق سرور','2. نصب سیستم‌عامل روی ۵ رایانه','$ report --daily','✔ sent to supervisor']}
  ]}
 ];
@@ -354,6 +347,7 @@ var FA='۰۱۲۳۴۵۶۷۸۹';
 function fa(n){return String(n).replace(/\d/g,function(d){return FA[d]})}
 var $=function(s,r){return (r||document).querySelector(s)};
 var home=$('#home'),lessonEl=$('#lesson'),grid=$('#grid');
+var externalView=$('#externalLesson'),externalFrame=$('#externalFrame');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- Cards ---------------- */
@@ -392,7 +386,12 @@ grid.addEventListener('pointerout',function(e){
 /* touch: tap flips the card, tap a lesson opens it */
 grid.addEventListener('click',function(e){
  var lessonLink=e.target.closest('[data-lesson-link]');
- if(lessonLink){lastCard=lessonLink.closest('.tilt');return}
+ if(lessonLink){
+  lastCard=lessonLink.closest('.tilt');
+  var targetSrc=lessonLink.getAttribute('href')||'';
+  if(targetSrc&&targetSrc.charAt(0)!=='#'){e.preventDefault();openExternalLesson(targetSrc)}
+  return;
+ }
  var t=e.target.closest('.tilt');if(!t)return;
  if(matchMedia('(hover:none)').matches){
   var open=t.classList.contains('open');
@@ -401,6 +400,45 @@ grid.addEventListener('click',function(e){
  }
 });
 var lastCard=null;
+
+/* ---------------- External lesson view ---------------- */
+function displayExternalLesson(src){
+ clearTimeout(hideT);clearTimeout(typer);
+ home.hidden=true;lessonEl.hidden=true;lessonEl.classList.remove('in');
+ externalView.hidden=false;
+ externalFrame.src=src;
+ document.title='دانش فنی پایه | مسیر شبکه و نرم‌افزار';
+ mode='external';
+ if(window.__bg)window.__bg.setMode('lesson');
+}
+function openExternalLesson(src){
+ displayExternalLesson(src);
+ /* Update the address bar and browser history without reloading this page. */
+ try{history.pushState({pageView:'external-lesson',src:src},'',src)}catch(err){}
+}
+function restoreFromExternal(){
+ clearTimeout(hideT);clearTimeout(typer);
+ externalFrame.removeAttribute('src');
+ externalView.hidden=true;
+ home.hidden=false;lessonEl.hidden=true;lessonEl.classList.remove('in');
+ home.classList.remove('away');
+ document.title='مسیر شبکه و نرم‌افزار';
+ mode='home';
+ if(window.__bg)window.__bg.setMode('home');
+ if(lastCard){var fl=lastCard.querySelector('.flip');if(fl)fl.focus({preventScroll:true})}
+}
+$('#externalBack').addEventListener('click',function(){
+ if(!externalView.hidden){history.back()}
+});
+addEventListener('popstate',function(e){
+ if(e.state&&e.state.pageView==='external-lesson'&&e.state.src){
+  displayExternalLesson(e.state.src);
+ }else if(!externalView.hidden){
+  restoreFromExternal();route();
+ }else{
+  route();
+ }
+});
 
 /* ---------------- Lesson view ---------------- */
 var typer=null;
@@ -436,9 +474,7 @@ function renderLesson(f){
  '<header class="l-hero"><span class="l-num" aria-hidden="true">'+g.n+'</span>'+
  '<h1 tabindex="-1" id="lTitle"><span class="w">'+l.title+'</span></h1>'+
  '<p class="l-desc">'+l.desc+'</p><span class="l-kind">درس '+l.kind+'</span></header>'+
- '<div class="l-grid"><div class="panel term"><div class="term-bar"><i></i><i></i><i></i><span>'+l.id+'.sh</span></div><pre id="termOut" aria-label="نمونه‌ای از کاری که در این درس انجام می‌دهید"></pre></div>'+
- '<div class="side"><div class="panel"><h2>سرفصل‌ها</h2><ul class="topics">'+l.topics.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>'+
- '<div class="panel"><h2>مهارت‌هایی که به دست می‌آورید</h2><div class="chips">'+l.skills.map(function(s){return '<span class="chip">'+s+'</span>'}).join('')+'</div></div></div></div>'+
+ '<div class="l-grid"><div class="panel term"><div class="term-bar"><i></i><i></i><i></i><span>'+l.id+'.sh</span></div><pre id="termOut" aria-label="نمونه‌ای از کاری که در این درس انجام می‌دهید"></pre></div></div>'+
  '<nav class="same" aria-label="درس‌های '+g.name+'"><h2>درس‌های دیگر '+g.name+'</h2><div class="same-row">'+
  g.lessons.map(function(o){return '<a href="'+o.src+'"'+(o.id===l.id?' aria-current="page"':'')+'>'+o.title+'</a>'}).join('')+
  '<a class="back-btn" href="#grades" style="margin-inline-start:auto">بازگشت به لیست پایه‌ها</a></div></nav>';

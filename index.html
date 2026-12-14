@@ -149,6 +149,121 @@ h1 .w:nth-child(2){animation-delay:.18s}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   .flip{transition:none}
 }
+
+/* ===== Viewport-fit layout: keep each view within the screen ===== */
+html, body { height:100%; min-height:0; }
+body { height:100vh; height:100svh; overflow:hidden; }
+.wrap { height:100%; min-height:0; }
+#home, #lesson { height:100%; min-height:0; overflow:hidden; }
+#home { display:flex; flex-direction:column; }
+.hero { flex:none; padding-block:clamp(.65rem,2.2vh,1.5rem) clamp(.45rem,1.5vh,1rem); }
+.kicker { margin-bottom:.25rem; font-size:clamp(.72rem,1.2vw,.9rem); }
+#home h1 { font-size:clamp(2.5rem,7.2vw,5.8rem); }
+.lead { margin-top:.45rem; font-size:clamp(.82rem,1.45vw,1.05rem); line-height:1.5; max-width:48rem; }
+.grades { flex:1; min-height:0; padding-block:.35rem .8rem; }
+.grid { height:100%; align-items:stretch; }
+.deal, .tilt { min-height:0; height:100%; }
+.tilt { height:100%; }
+.face { padding:clamp(.75rem,1.6vw,1.25rem); }
+.back { padding:clamp(.6rem,1.25vw,1rem); }
+.f-top { font-size:.78rem; }
+.f-title { font-size:clamp(1rem,1.6vw,1.3rem); }
+.f-blurb { font-size:clamp(.72rem,1.1vw,.88rem); line-height:1.45; }
+.hint { margin-top:.4rem; font-size:.72rem; }
+.b-head { padding:.1rem .2rem .45rem; }
+.b-head h2 { font-size:clamp(.82rem,1.35vw,1.05rem); }
+.b-head span { font-size:.7rem; }
+.lessons { gap:.35rem; }
+.lesson-btn { padding:.45rem .6rem; gap:0; line-height:1.35; }
+.lesson-btn .t { font-size:clamp(.72rem,1.05vw,.88rem); }
+.kind { font-size:.65rem; }
+.close-card { margin-top:.2rem; padding:.2rem; }
+
+/* Lesson details are composed as a compact, non-scrolling screen. */
+#lesson { padding-bottom:0; display:flex; flex-direction:column; }
+.topbar { flex:none; padding-block:.35rem; }
+.back-btn { padding:.38rem .8rem; font-size:.82rem; }
+.crumb { font-size:.78rem; max-width:55%; }
+.l-hero { flex:none; padding-block:.45rem .7rem; }
+.l-hero h1 { font-size:clamp(1.55rem,3.4vw,2.8rem); line-height:1.2; }
+.l-desc { margin:.35rem 0 0; font-size:clamp(.78rem,1.25vw,.98rem); line-height:1.45; max-width:58rem; }
+.l-kind { margin-top:.4rem; font-size:.72rem; }
+.l-num { font-size:clamp(5rem,13vw,10rem); top:-.25rem; }
+.l-grid { flex:1; min-height:0; gap:.8rem; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); }
+.panel { min-height:0; padding:.85rem; border-radius:.85rem; }
+.panel h2 { margin-bottom:.45rem; font-size:.95rem; }
+.term { display:flex; flex-direction:column; }
+.term-bar { padding:.45rem .65rem; }
+.term pre { flex:1; min-height:0; padding:.7rem .8rem; font-size:clamp(.68rem,1vw,.82rem); line-height:1.55; overflow:hidden; }
+.side { min-height:0; gap:.65rem; }
+.side > .panel:first-child { flex:1; }
+.side > .panel:last-child { flex:none; }
+.topics { gap:.35rem; }
+.topics li { padding:.35rem .55rem; gap:.5rem; font-size:clamp(.72rem,1vw,.86rem); line-height:1.4; }
+.topics li::before { width:.42rem; height:.42rem; margin-top:.38rem; }
+.chips { gap:.3rem; }
+.chip { padding:.16rem .55rem; font-size:.72rem; }
+.same { display:none; }
+
+@media (max-width:900px) {
+  .grid { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:none; gap:.55rem; }
+  .tilt { height:100%; }
+  .glyph svg { width:min(65%,5.5rem); }
+  .numeral { font-size:clamp(2.7rem,7vw,4.5rem); }
+  .face { border-radius:.9rem; }
+  .flip { border-radius:.9rem; }
+  .back { padding:.5rem; }
+  .lesson-btn { padding:.38rem .42rem; }
+}
+@media (max-width:600px) {
+  body { padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px)); }
+  .hero { padding-block:.55rem .35rem; }
+  .kicker { font-size:.68rem; }
+  #home h1 { font-size:clamp(2rem,9vw,3.1rem); }
+  .lead { font-size:.72rem; line-height:1.4; margin-top:.25rem; }
+  .grades { padding-block:.25rem .45rem; }
+  .grid { gap:.35rem; }
+  .face { padding:.48rem .38rem; }
+  .f-top { font-size:.58rem; }
+  .glyph svg { width:55%; }
+  .numeral { font-size:clamp(2rem,10vw,3.2rem); -webkit-text-stroke:1px var(--c); }
+  .f-title { font-size:clamp(.72rem,3.1vw,.9rem); line-height:1.3; }
+  .f-blurb { font-size:.61rem; line-height:1.35; }
+  .hint { font-size:.58rem; gap:.25rem; }
+  .hint::before { width:.32rem; height:.32rem; }
+  .b-head { display:block; padding-bottom:.3rem; }
+  .b-head h2 { font-size:.68rem; line-height:1.3; }
+  .b-head span { font-size:.55rem; }
+  .lessons { gap:.22rem; }
+  .lesson-btn { padding:.3rem .32rem; border-radius:.45rem; }
+  .lesson-btn .t { font-size:.62rem; line-height:1.35; }
+  .kind { font-size:.53rem; }
+  .close-card { font-size:.6rem; }
+  .topbar { gap:.35rem; }
+  .back-btn { padding:.32rem .55rem; font-size:.68rem; gap:.3rem; }
+  .crumb { font-size:.62rem; }
+  .l-hero { padding-block:.35rem .5rem; }
+  .l-hero h1 { font-size:clamp(1.2rem,5.3vw,1.8rem); }
+  .l-desc { font-size:.68rem; line-height:1.4; margin-top:.25rem; }
+  .l-kind { font-size:.6rem; margin-top:.25rem; }
+  .l-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.35rem; }
+  .panel { padding:.5rem; border-radius:.6rem; }
+  .panel h2 { font-size:.72rem; margin-bottom:.3rem; }
+  .term-bar { padding:.35rem .4rem; font-size:.58rem; }
+  .term pre { padding:.45rem; font-size:.58rem; line-height:1.5; }
+  .side { gap:.35rem; }
+  .topics { gap:.22rem; }
+  .topics li { padding:.28rem .32rem; font-size:.61rem; line-height:1.35; gap:.32rem; }
+  .topics li::before { width:.32rem; height:.32rem; margin-top:.28rem; }
+  .chip { font-size:.58rem; padding:.12rem .35rem; }
+}
+@media (max-height:620px) {
+  .hero { padding-block:.25rem; }
+  .lead { margin-top:.2rem; }
+  .grades { padding-block:.15rem .35rem; }
+  .l-hero { padding-block:.2rem .35rem; }
+  .panel { padding:.55rem; }
+}
 </style>
 
 <canvas id="bg" aria-hidden="true"></canvas>

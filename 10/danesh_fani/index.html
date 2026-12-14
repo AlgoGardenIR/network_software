@@ -45,7 +45,12 @@ h1{margin:0;font:400 clamp(2.3rem,5.2vw,4.8rem)/1.08 var(--display);letter-spaci
 @keyframes rise-in{from{opacity:0;transform:translateY(35px) rotateX(12deg)}to{opacity:1;transform:none}}
 .module-inner{position:relative;width:100%;height:100%;min-height:0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.8,.2,1)}
 .module-card.is-flipped .module-inner{transform:rotateY(180deg)}
-@media(hover:hover) and (pointer:fine){.module-card:hover .module-inner,.module-card:focus-within .module-inner{transform:rotateY(180deg)}}
+/* Flip only through the explicit front-card button. Hover must not change the hit-tested face. */
+.module-card .front{pointer-events:auto}
+.module-card .back{pointer-events:none}
+.module-card.is-flipped .front{pointer-events:none}
+.module-card.is-flipped .back{pointer-events:auto}
+.module-card.is-flipped .resource{position:relative;z-index:5;pointer-events:auto}
 .face{position:absolute;inset:0;min-width:0;min-height:0;overflow:hidden;border-radius:clamp(13px,1.5vw,23px);border:1px solid rgba(var(--accent-rgb),.36);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 22px 42px -28px rgba(0,0,0,.9),0 0 30px -16px rgba(var(--accent-rgb),.9),inset 0 0 0 1px rgba(255,255,255,.025);}
 .front{width:100%;height:100%;padding:clamp(10px,1.35vw,19px);display:flex;flex-direction:column;align-items:stretch;text-align:right;cursor:pointer;background:linear-gradient(155deg,rgba(21,39,79,.96),rgba(10,17,38,.98) 68%,rgba(7,11,25,.98));}
 .front:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;background:linear-gradient(135deg,rgba(var(--accent-rgb),.18),transparent 36%),repeating-linear-gradient(0deg,transparent 0 28px,rgba(255,255,255,.018) 29px 30px),repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.018) 29px 30px);mask-image:linear-gradient(to bottom,black,transparent 75%)}
@@ -186,7 +191,7 @@ const modules=[
 const RESOURCE_LINKS={
   1:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
   2:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
-  3:{site:{src:'./podeman3/site/index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
+  3:{site:{src:'./podeman3/site/Index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
   4:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
   5:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}}
 };
@@ -243,25 +248,10 @@ grid.addEventListener('click',e=>{
  if(close){const card=close.closest('.module-card');card.classList.remove('is-flipped');const front=card.querySelector('.front');front.setAttribute('aria-expanded','false');front.focus({preventScroll:true});return}
  const resource=e.target.closest('[data-resource]');
  if(resource){
-  // When src exists, let the browser follow the configured href natively.
-  if(resource.dataset.linkReady === 'true'){
-    e.preventDefault();
-    e.stopPropagation();
-
-    const openedWindow = window.open(
-        resource.href,
-        '_blank',
-        'noopener,noreferrer'
-    );
-
-    if (!openedWindow) {
-        toast('مرورگر اجازه باز کردن صفحه جدید را نداد. اجازه بازشدن پنجره‌های جدید را فعال کنید.');
-    }
-
-    return;
-}
-
-e.preventDefault();
+  // The anchor owns navigation. Do not call preventDefault for a configured link;
+  // the back face is explicitly enabled for pointer events while the card is flipped.
+  if(resource.dataset.linkReady==='true') return;
+  e.preventDefault();
   const moduleId=String(resource.dataset.module);
   const kind=resource.dataset.resource;
   const item=resources.find(r=>r.key===kind);
@@ -272,9 +262,8 @@ e.preventDefault();
  const front=e.target.closest('.front');
  if(front){const card=front.closest('.module-card');const open=card.classList.toggle('is-flipped');front.setAttribute('aria-expanded',String(open));}
 });
-if(matchMedia('(hover:hover) and (pointer:fine)').matches){
- grid.addEventListener('pointerleave',()=>{grid.querySelectorAll('.module-card.is-flipped').forEach(card=>{card.classList.remove('is-flipped');card.querySelector('.front').setAttribute('aria-expanded','false')})});
-}
+// Keep the back face interactive until the user explicitly chooses "بازگشت به کارت".
+// Closing on pointerleave can interrupt clicks on links while the 3D card is moving.
 })();
 </script>
 <script>

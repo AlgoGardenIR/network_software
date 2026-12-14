@@ -213,7 +213,7 @@ grid.addEventListener('click',e=>{
  const close=e.target.closest('[data-close]');
  if(close){const card=close.closest('.module-card');card.classList.remove('is-flipped');const front=card.querySelector('.front');front.setAttribute('aria-expanded','false');front.focus({preventScroll:true});return}
  const resource=e.target.closest('[data-resource]');
- if(resource){const moduleId=resource.dataset.module;const kind=resource.dataset.resource;const url=(RESOURCE_LINKS[moduleId]||{})[kind];
+ if(resource){const moduleId=resource.dataset.module;const kind=resource.dataset.resource;const url=(RESOURCE_LINKS[moduleId]||{})[src];
   if(url){window.open(url,'_blank','noopener,noreferrer')}else{const label=resources.find(r=>r.key===kind).title;toast(`${label} پودمان ${fa(moduleId)} هنوز به این صفحه متصل نشده است.`)}
   return;
  }

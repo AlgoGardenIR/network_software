@@ -244,8 +244,24 @@ grid.addEventListener('click',e=>{
  const resource=e.target.closest('[data-resource]');
  if(resource){
   // When src exists, let the browser follow the configured href natively.
-  if(resource.dataset.linkReady==='true') return;
-  e.preventDefault();
+  if(resource.dataset.linkReady === 'true'){
+    e.preventDefault();
+    e.stopPropagation();
+
+    const openedWindow = window.open(
+        resource.href,
+        '_blank',
+        'noopener,noreferrer'
+    );
+
+    if (!openedWindow) {
+        toast('مرورگر اجازه باز کردن صفحه جدید را نداد. اجازه بازشدن پنجره‌های جدید را فعال کنید.');
+    }
+
+    return;
+}
+
+e.preventDefault();
   const moduleId=String(resource.dataset.module);
   const kind=resource.dataset.resource;
   const item=resources.find(r=>r.key===kind);

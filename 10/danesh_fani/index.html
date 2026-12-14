@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b19">
+<link rel="icon" href="data:,">
 <meta name="description" content="مرکز یادگیری درس دانش فنی پایه؛ دسترسی به محتوای آموزشی پنج پودمان">
 <title>دانش فنی پایه | مرکز یادگیری</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -185,7 +186,7 @@ const modules=[
 const RESOURCE_LINKS={
   1:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
   2:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
-  3:{site:{src:'./podeman3/site/index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
+  3:{site:{src:'./podeman3/site/Index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
   4:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
   5:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}}
 };
@@ -207,6 +208,34 @@ function cardHTML(m){
  </article>`;
 }
 grid.innerHTML=modules.map(cardHTML).join('');
+// Build each resource link from that resource object's src property.
+// Relative paths are resolved from this page's folder, so the page also
+// works if the GitHub Pages site is later moved under a repository path.
+grid.querySelectorAll('[data-resource]').forEach(function(anchor){
+ const moduleId=String(anchor.dataset.module);
+ const kind=anchor.dataset.resource;
+ const resourceConfig=(RESOURCE_LINKS[moduleId]||{})[kind];
+ const rawUrl=resourceConfig && typeof resourceConfig.src==='string'
+  ? resourceConfig.src.trim()
+  : '';
+ if(!rawUrl){
+  anchor.dataset.linkReady='false';
+  return;
+ }
+ try{
+  const targetUrl=new URL(rawUrl,document.baseURI);
+  if(targetUrl.protocol!=='http:' && targetUrl.protocol!=='https:'){
+   throw new Error('Unsupported resource URL protocol');
+  }
+  anchor.href=targetUrl.href;
+  anchor.target='_blank';
+  anchor.rel='noopener noreferrer';
+  anchor.dataset.linkReady='true';
+ }catch(err){
+  anchor.href='#';
+  anchor.dataset.linkReady='false';
+ }
+});
 let toastTimer;
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
 grid.addEventListener('click',e=>{
@@ -214,25 +243,14 @@ grid.addEventListener('click',e=>{
  if(close){const card=close.closest('.module-card');card.classList.remove('is-flipped');const front=card.querySelector('.front');front.setAttribute('aria-expanded','false');front.focus({preventScroll:true});return}
  const resource=e.target.closest('[data-resource]');
  if(resource){
+  // When src exists, let the browser follow the configured href natively.
+  if(resource.dataset.linkReady==='true') return;
   e.preventDefault();
   const moduleId=String(resource.dataset.module);
   const kind=resource.dataset.resource;
-  const resourceConfig=(RESOURCE_LINKS[moduleId]||{})[kind];
-   console.log(resourceConfig);
-  const rawUrl=resourceConfig && typeof resourceConfig.src==='string' ? resourceConfig.src.trim() : '';
-  if(rawUrl){
-   try{
-    // آدرس نسبی از محل همین فایل index.html محاسبه می‌شود.
-    const targetUrl=new URL(rawUrl,document.baseURI).href;
-    window.open(targetUrl,'_blank','noopener,noreferrer');
-   }catch(error){
-    toast('نشانی این منبع معتبر نیست. مسیر پوشه‌ها و نام فایل را بررسی کنید.');
-   }
-  }else{
-   const item=resources.find(r=>r.key===kind);
-   const label=item ? item.title : 'این منبع';
-   toast(`${label} پودمان ${fa(moduleId)} هنوز به این صفحه متصل نشده است.`);
-  }
+  const item=resources.find(r=>r.key===kind);
+  const label=item ? item.title : 'این منبع';
+  toast(`${label} پودمان ${fa(moduleId)} هنوز به این صفحه متصل نشده است.`);
   return;
  }
  const front=e.target.closest('.front');

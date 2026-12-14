@@ -71,7 +71,7 @@ h1{margin:0;font:400 clamp(2.3rem,5.2vw,4.8rem)/1.08 var(--display);letter-spaci
 .back-mark{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid rgba(var(--accent-rgb),.34);border-radius:10px;color:var(--accent);background:rgba(var(--accent-rgb),.07)}
 .back-mark svg{width:18px;height:18px}
 .resource-grid{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,.8vw,10px);padding-block:clamp(8px,1.2vh,13px)}
-.resource{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:clamp(6px,.8vw,10px);border:1px solid rgba(var(--accent-rgb),.19);border-radius:11px;background:rgba(255,255,255,.045);text-align:right;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.resource{text-decoration:none;color:inherit;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:clamp(6px,.8vw,10px);border:1px solid rgba(var(--accent-rgb),.19);border-radius:11px;background:rgba(255,255,255,.045);text-align:right;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
 .resource:hover,.resource:focus-visible{transform:translateY(-2px);border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
 .resource-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(var(--accent-rgb),.12);color:var(--accent)}
 .resource-icon svg{width:15px;height:15px}
@@ -181,13 +181,13 @@ const modules=[
  {id:4,title:'پودمان ۴',color:'#5de0bd',rgb:'93,224,189',icon:icons.code,tag:'PRACTICE'},
  {id:5,title:'پودمان ۵',color:'#ff83b8',rgb:'255,131,184',icon:icons.shield,tag:'FUTURE'}
 ];
-// نشانی منابع را بعداً در همین بخش وارد کنید؛ نمونه: site: 'https://example.com'
+// نشانی هر منبع در ویژگی src همان آیتم قرار می‌گیرد؛ نمونه: site: {src:'https://example.com'}
 const RESOURCE_LINKS={
-  1:{site:'',video:'',pdf:'',book:''},
-  2:{site:'',video:'',pdf:'',book:''},
-  3:{site:'podeman3/site/index.html',video:'',pdf:'',book:''},
-  4:{site:'',video:'',pdf:'',book:''},
-  5:{site:'',video:'',pdf:'',book:''}
+  1:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
+  2:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
+  3:{site:{src:'./podeman3/site/Index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
+  4:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
+  5:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}}
 };
 const grid=document.getElementById('moduleGrid');
 function cardHTML(m){
@@ -200,7 +200,7 @@ function cardHTML(m){
    </button>
    <div class="face back" aria-label="منابع ${m.title}">
     <div class="back-head"><div class="back-title"><small>${m.tag} / 0${m.id}</small><h3>${m.title} · منابع یادگیری</h3></div><span class="back-mark" aria-hidden="true">${m.icon}</span></div>
-    <div class="resource-grid">${resources.map(r=>`<button type="button" class="resource" data-resource="${r.key}" data-module="${m.id}" aria-label="${r.title} ${m.title}"><span class="resource-icon">${r.icon}</span><strong>${r.title}</strong><small>${r.sub}</small></button>`).join('')}</div>
+    <div class="resource-grid">${resources.map(r=>`<a href="#" class="resource" data-resource="${r.key}" data-module="${m.id}" aria-label="${r.title} ${m.title}"><span class="resource-icon">${r.icon}</span><strong>${r.title}</strong><small>${r.sub}</small></a>`).join('')}</div>
     <div class="back-bottom"><span>۴ مسیر برای یادگیری کامل‌تر</span><button type="button" data-close>بازگشت به کارت</button></div>
    </div>
   </div>
@@ -213,8 +213,25 @@ grid.addEventListener('click',e=>{
  const close=e.target.closest('[data-close]');
  if(close){const card=close.closest('.module-card');card.classList.remove('is-flipped');const front=card.querySelector('.front');front.setAttribute('aria-expanded','false');front.focus({preventScroll:true});return}
  const resource=e.target.closest('[data-resource]');
- if(resource){const moduleId=resource.dataset.module;const kind=resource.dataset.resource;const resourceConfig = (RESOURCE_LINKS[moduleId] || {})[kind];const rawUrl = resourceConfig && typeof resourceConfig.src === 'string' ? resourceConfig.src.trim(): '';
-  if(url!=''){window.open(url,'_blank','noopener,noreferrer')}else{const label=resources.find(r=>r.key===kind).title;toast(`${label} پودمان ${fa(moduleId)} هنوز به این صفحه متصل نشده است.`)}
+ if(resource){
+  e.preventDefault();
+  const moduleId=String(resource.dataset.module);
+  const kind=resource.dataset.resource;
+  const resourceConfig=(RESOURCE_LINKS[moduleId]||{})[kind];
+  const rawUrl=resourceConfig && typeof resourceConfig.src==='string' ? resourceConfig.src.trim() : '';
+  if(rawUrl){
+   try{
+    // آدرس نسبی از محل همین فایل index.html محاسبه می‌شود.
+    const targetUrl=new URL(rawUrl,document.baseURI).href;
+    window.open(targetUrl,'_blank','noopener,noreferrer');
+   }catch(error){
+    toast('نشانی این منبع معتبر نیست. مسیر پوشه‌ها و نام فایل را بررسی کنید.');
+   }
+  }else{
+   const item=resources.find(r=>r.key===kind);
+   const label=item ? item.title : 'این منبع';
+   toast(`${label} پودمان ${fa(moduleId)} هنوز به این صفحه متصل نشده است.`);
+  }
   return;
  }
  const front=e.target.closest('.front');

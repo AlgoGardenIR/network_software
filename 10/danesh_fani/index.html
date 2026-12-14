@@ -185,7 +185,7 @@ const modules=[
 const RESOURCE_LINKS={
   1:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
   2:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
-  3:{site:{src:'./podeman3/site/Index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
+  3:{site:{src:'./podeman3/site/index.html'},video:{src:''},pdf:{src:''},book:{src:''}},
   4:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}},
   5:{site:{src:''},video:{src:''},pdf:{src:''},book:{src:''}}
 };
@@ -218,6 +218,7 @@ grid.addEventListener('click',e=>{
   const moduleId=String(resource.dataset.module);
   const kind=resource.dataset.resource;
   const resourceConfig=(RESOURCE_LINKS[moduleId]||{})[kind];
+   console.log(resourceConfig);
   const rawUrl=resourceConfig && typeof resourceConfig.src==='string' ? resourceConfig.src.trim() : '';
   if(rawUrl){
    try{

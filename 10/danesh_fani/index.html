@@ -44,12 +44,13 @@ h1{margin:0;font:400 clamp(2.3rem,5.2vw,4.8rem)/1.08 var(--display);letter-spaci
 .module-card:nth-child(2){animation-delay:.08s}.module-card:nth-child(3){animation-delay:.16s}.module-card:nth-child(4){animation-delay:.24s}.module-card:nth-child(5){animation-delay:.32s}
 @keyframes rise-in{from{opacity:0;transform:translateY(35px) rotateX(12deg)}to{opacity:1;transform:none}}
 .module-inner{position:relative;width:100%;height:100%;min-height:0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.8,.2,1)}
-.module-card.is-flipped .module-inner{transform:rotateY(180deg)}
-/* Flip only through the explicit front-card button. Hover must not change the hit-tested face. */
-.module-card .front{pointer-events:auto}
-.module-card .back{pointer-events:none}
-.module-card.is-flipped .front{pointer-events:none}
-.module-card.is-flipped .back{pointer-events:auto}
+.module-card.is-flipped .module-inner{transform:none}
+/* Use real face visibility instead of 3D backface hit-testing.
+   This keeps resource links clickable across Chrome, Firefox and local file:// use. */
+.module-card .front{display:flex;pointer-events:auto}
+.module-card .back{display:none;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;pointer-events:none}
+.module-card.is-flipped .front{display:none;pointer-events:none}
+.module-card.is-flipped .back{display:flex;pointer-events:auto}
 .module-card.is-flipped .resource{position:relative;z-index:5;pointer-events:auto}
 .face{position:absolute;inset:0;min-width:0;min-height:0;overflow:hidden;border-radius:clamp(13px,1.5vw,23px);border:1px solid rgba(var(--accent-rgb),.36);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 22px 42px -28px rgba(0,0,0,.9),0 0 30px -16px rgba(var(--accent-rgb),.9),inset 0 0 0 1px rgba(255,255,255,.025);}
 .front{width:100%;height:100%;padding:clamp(10px,1.35vw,19px);display:flex;flex-direction:column;align-items:stretch;text-align:right;cursor:pointer;background:linear-gradient(155deg,rgba(21,39,79,.96),rgba(10,17,38,.98) 68%,rgba(7,11,25,.98));}
@@ -76,6 +77,11 @@ h1{margin:0;font:400 clamp(2.3rem,5.2vw,4.8rem)/1.08 var(--display);letter-spaci
 .back-title{min-width:0}.back-title small{display:block;color:var(--accent);font:600 .58rem/1.4 ui-monospace,Consolas,monospace;letter-spacing:.1em}.back-title h3{margin:2px 0 0;font-size:clamp(.78rem,1vw,.98rem);line-height:1.35}
 .back-mark{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid rgba(var(--accent-rgb),.34);border-radius:10px;color:var(--accent);background:rgba(var(--accent-rgb),.07)}
 .back-mark svg{width:18px;height:18px}
+
+/* Reliable non-3D face switching: only the visible face exists for hit testing. */
+.module-card .back{display:none;transform:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+.module-card.is-flipped .front{display:none}
+.module-card.is-flipped .back{display:flex}
 .resource-grid{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,.8vw,10px);padding-block:clamp(8px,1.2vh,13px)}
 .resource{text-decoration:none;color:inherit;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:clamp(6px,.8vw,10px);border:1px solid rgba(var(--accent-rgb),.19);border-radius:11px;background:rgba(255,255,255,.045);text-align:right;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
 .resource:hover,.resource:focus-visible{transform:translateY(-2px);border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
@@ -225,42 +231,81 @@ grid.querySelectorAll('[data-resource]').forEach(function(anchor){
   : '';
  if(!rawUrl){
   anchor.dataset.linkReady='false';
+  anchor.dataset.linkError='empty-url';
   return;
  }
  try{
   const targetUrl=new URL(rawUrl,document.baseURI);
-  if(targetUrl.protocol!=='http:' && targetUrl.protocol!=='https:'){
-   throw new Error('Unsupported resource URL protocol');
+  // Relative links opened from a local folder resolve to file://. They are valid
+  // user-click destinations and must not be rejected.
+  if(!['http:','https:','file:'].includes(targetUrl.protocol)){
+   throw new Error('Unsupported URL protocol: '+targetUrl.protocol);
   }
   anchor.href=targetUrl.href;
   anchor.target='_blank';
-  anchor.rel='noopener noreferrer';
+  anchor.rel='noopener';
   anchor.dataset.linkReady='true';
+  anchor.dataset.resolvedUrl=targetUrl.href;
  }catch(err){
   anchor.href='#';
   anchor.dataset.linkReady='false';
+  anchor.dataset.linkError=String(err && err.message || err);
+  console.error('Resource link setup failed:', {moduleId,kind,rawUrl,error:err});
  }
 });
 let toastTimer;
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
 grid.addEventListener('click',e=>{
+ if(!(e.target instanceof Element)) return;
  const close=e.target.closest('[data-close]');
- if(close){const card=close.closest('.module-card');card.classList.remove('is-flipped');const front=card.querySelector('.front');front.setAttribute('aria-expanded','false');front.focus({preventScroll:true});return}
+ if(close){
+  const card=close.closest('.module-card');
+  card.classList.remove('is-flipped');
+  const front=card.querySelector('.front');
+  front.setAttribute('aria-expanded','false');
+  front.focus({preventScroll:true});
+  return;
+ }
  const resource=e.target.closest('[data-resource]');
  if(resource){
-  // The anchor owns navigation. Do not call preventDefault for a configured link;
-  // the back face is explicitly enabled for pointer events while the card is flipped.
-  if(resource.dataset.linkReady==='true') return;
+  if(resource.dataset.linkReady==='true'){
+   // Do not preventDefault and do not call window.open:
+   // the actual anchor click performs navigation, avoiding popup-blocker issues.
+   return;
+  }
   e.preventDefault();
   const moduleId=String(resource.dataset.module);
   const kind=resource.dataset.resource;
   const item=resources.find(r=>r.key===kind);
   const label=item ? item.title : 'این منبع';
-  toast(`${label} پودمان ${fa(moduleId)} هنوز به این صفحه متصل نشده است.`);
+  const reason=resource.dataset.linkError==='empty-url'
+   ? 'نشانی برای آن تعریف نشده است.'
+   : 'نشانی آن معتبر نیست.';
+  toast(`${label} پودمان ${fa(moduleId)} باز نمی‌شود؛ ${reason}`);
+  console.warn('Resource link is not ready:', {
+   moduleId, kind, href:resource.href,
+   error:resource.dataset.linkError || 'unknown'
+  });
   return;
  }
  const front=e.target.closest('.front');
- if(front){const card=front.closest('.module-card');const open=card.classList.toggle('is-flipped');front.setAttribute('aria-expanded',String(open));}
+ if(front){
+  const card=front.closest('.module-card');
+  const wasOpen=card.classList.contains('is-flipped');
+
+  // Close every other card before opening the selected one.
+  grid.querySelectorAll('.module-card.is-flipped').forEach(otherCard=>{
+   if(otherCard===card) return;
+   otherCard.classList.remove('is-flipped');
+   const otherFront=otherCard.querySelector('.front');
+   if(otherFront) otherFront.setAttribute('aria-expanded','false');
+  });
+
+  // Clicking the currently-open card toggles it closed.
+  const open=!wasOpen;
+  card.classList.toggle('is-flipped',open);
+  front.setAttribute('aria-expanded',String(open));
+ }
 });
 // Keep the back face interactive until the user explicitly chooses "بازگشت به کارت".
 // Closing on pointerleave can interrupt clicks on links while the 3D card is moving.

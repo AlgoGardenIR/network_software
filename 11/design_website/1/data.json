@@ -1,12 +1,12 @@
 {
   "title": "عنوان دوره",
   "files": [
-    { "id": "1", "title": "پایتون: خودکارسازی روزمره", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/1.mp4" },    
-    { "id": "1", "title": "پایتون چیست؟", "type": "image", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/1.png" },
-    { "id": "2", "title": "آزمایشگاه پایتون:اولین کد", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/2.mp4" },    
-    { "id": "3", "title": "مبانی پایتون:نظم و تورفتگی", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/3.mp4" },        
-    { "id": "3", "title": "اصول ساختاری کدنویسی", "type": "image", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/3.png" },    
-    { "id": "4", "title": "ویدیو print, end, len, f-string", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.mp4" },        
-    { "id": "4", "title": "اینفوگرافیک print, end, len, f-string", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.pdf" }
+    { "id": "1", "title": "1- پایتون: خودکارسازی روزمره", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/1.mp4" },    
+    { "id": "1", "title": "1- پایتون چیست؟", "type": "image", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/1.png" },
+    { "id": "1", "title": "2- آزمایشگاه پایتون:اولین کد", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/2.mp4" },    
+    { "id": "1", "title": "3- مبانی پایتون:نظم و تورفتگی", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/3.mp4" },        
+    { "id": "1", "title": "3- اصول ساختاری کدنویسی", "type": "image", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/3.png" },    
+    { "id": "1", "title": "4- ویدیو print, end, len, f-string", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.mp4" },        
+    { "id": "1", "title": "4- اینفوگرافیک print, end, len, f-string", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.pdf" }
   ]
 }

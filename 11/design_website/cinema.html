@@ -121,7 +121,7 @@ function renderList(){
   const v=vis();let h="",ch="";
   v.forEach(({f,i})=>{const c=f.id.split("-")[0];
     if(c!==ch){ch=c;h+=`<div class="ch">فصل ${fa(c)}</div>`}
-    h+=`<button class="item ${i===cur?"on":""}" data-i="${i}"><div class="num">${f.id}</div><div class="meta"><b>${f.title}</b><span>${I[f.type]} ${L[f.type]}</span></div><i class="seen ${seen[f.id]?"y":""}"></i></button>`});
+    h+=`<button class="item ${i===cur?"on":""}" data-i="${i}"><div class="meta"><b>${f.title}</b><span>${I[f.type]} ${L[f.type]}</span></div><i class="seen ${seen[f.id]?"y":""}"></i></button>`});
   $("list").innerHTML=h||'<div class="empty">موردی پیدا نشد</div>';
 }
 function play(i){

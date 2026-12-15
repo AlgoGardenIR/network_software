@@ -39,6 +39,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;padding:26p
 .screen:not(.show) .hud .hb,.screen:not(.show) .hud .cap,.screen:not(.show) .hud .top{opacity:0}
 .screen:not(.show) .hud .nav.p{transform:translateX(10px)}
 .screen:not(.show) .hud .nav.n{transform:translateX(-10px)}
+.pdf{position:absolute;inset:0;overflow:auto;background:#15151d;padding:76px 16px 20px;scrollbar-width:thin}
+.pdf canvas{display:block;margin:0 auto 14px;background:#fff;box-shadow:0 8px 30px #000a;max-width:100%;height:auto}
 .ph{text-align:center;color:var(--mut);padding:24px}
 .ph b{display:block;font-size:64px;color:var(--gold);opacity:.9;margin-bottom:8px}
 .ph p{margin:6px 0 0;font-size:14px}
@@ -125,11 +127,11 @@ function renderList(){
   $("list").innerHTML=h||'<div class="empty">موردی پیدا نشد</div>';
 }
 function play(i){
-  if(!FILES.length)return;cur=(i+FILES.length)%FILES.length;const f=FILES[cur],s=$("stage");
+  if(!FILES.length)return;tok++;cur=(i+FILES.length)%FILES.length;const f=FILES[cur],s=$("stage");
   $("title").textContent=f.title;$("tag").textContent=`${fa(f.id)} · ${L[f.type]}`;
   if(!f.src){s.innerHTML=`<div class="ph"><b>${I[f.type]}</b>${f.title}<p>مسیر فایل را در آرایه FILES وارد کنید</p></div>`}
   else if(f.type==="video")s.innerHTML=`<video src="${f.src}" controls autoplay playsinline></video>`;
-  else if(f.type==="pdf")s.innerHTML=`<iframe src="${f.src}" title="${f.title}"></iframe>`;
+  else if(f.type==="pdf")showPdf(f,s);
   else s.innerHTML=`<img src="${f.src}" alt="${f.title}">`;
   const d=$("dl");if(f.src){d.href=f.src;d.setAttribute("download",f.src.split("/").pop());d.classList.remove("off")}else{d.removeAttribute("href");d.classList.add("off")}
   $("cap").textContent=fa(f.id)+" · "+f.title;
@@ -147,6 +149,29 @@ const scr=$("screen");let tm;
 function wake(){scr.classList.add("show");clearTimeout(tm);tm=setTimeout(()=>scr.classList.remove("show"),2200)}
 scr.addEventListener("mousemove",wake);scr.addEventListener("touchstart",wake,{passive:true});
 scr.addEventListener("mouseleave",()=>{clearTimeout(tm);scr.classList.remove("show")});
+let tok=0,pdfLib;
+function loadPdf(){return pdfLib||(pdfLib=new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok()};s.onerror=no;document.head.appendChild(s)}))}
+async function showPdf(f,s){
+  const t=++tok;
+  s.innerHTML='<div class="ph"><b>📄</b>در حال بارگذاری…</div>';
+  try{
+    await loadPdf();
+    const doc=await pdfjsLib.getDocument(f.src).promise;
+    if(t!==tok)return;
+    const box=document.createElement("div");box.className="pdf";s.innerHTML="";s.appendChild(box);
+    const w=Math.min(box.clientWidth-32,1000),dpr=Math.min(devicePixelRatio||1,2);
+    for(let n=1;n<=doc.numPages;n++){
+      const pg=await doc.getPage(n);if(t!==tok)return;
+      const v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width*dpr});
+      const c=document.createElement("canvas");c.width=v.width;c.height=v.height;c.style.width=w+"px";
+      box.appendChild(c);
+      await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+    }
+  }catch(e){
+    if(t!==tok)return;
+    s.innerHTML=`<div class="ph"><b>📄</b>${f.title}<p>نمایش مستقیم ممکن نشد</p><p><a href="${f.src}" target="_blank" rel="noopener" style="color:var(--gold)">باز کردن در تب جدید</a></p></div>`;
+  }
+}
 const guess=s=>/\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(s||"")?"video":/\.pdf(\?|$)/i.test(s||"")?"pdf":"image";
 async function boot(){
   if(!CID){play(0);return}

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سینمای آموزش</title>
+<meta name="claude:search" content="صفحه فایل‌های آموزشی به سبک سالن سینما. فهرست درس‌ها با شماره‌گذاری مثل ۱-۱ و ۱-۲؛ با انتخاب هر درس، ویدیو، پی‌دی‌اف یا عکس روی پرده نمایش داده می‌شود. تم تیره با پرده قرمز و نور طلایی. شبیه نتفلیکس یا پخش‌کننده دوره آموزشی.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07070b;--panel:#101018;--line:#262634;--gold:#e8b85a;--red:#9d1c2e;--txt:#f1ede4;--mut:#8b8a98;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% -10%,#2a0d14 0,#07070b 55%) fixed,var(--bg);color:var(--txt);font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 28px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:.5px}
+.logo i{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#a8742a);display:grid;place-items:center;color:#1a1204;font-style:normal;font-size:18px}
+.logo small{display:block;font-weight:300;font-size:12px;color:var(--mut)}
+.search{background:#0c0c13;border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 18px;width:240px;max-width:45vw;font:inherit;font-size:14px}
+.search:focus{outline:1px solid var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;padding:26px 28px;max-width:1500px;margin:auto}
+.hall{position:relative}
+.curtain{position:absolute;inset:-14px -14px auto -14px;height:56px;border-radius:14px 14px 0 0;background:repeating-linear-gradient(90deg,#6d1220 0 26px,#9d1c2e 26px 52px);box-shadow:0 14px 30px #000a;z-index:0}
+.screen{position:relative;margin-top:30px;z-index:1;border-radius:12px;background:#000;border:2px solid #2c2c3a;box-shadow:0 0 0 6px #0d0d14,0 30px 90px #e8b85a1f,0 0 140px #9d1c2e30;overflow:hidden;aspect-ratio:16/9}
+.stage{position:absolute;inset:0;display:grid;place-items:center}
+.stage video,.stage img,.stage iframe{width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.glow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#fff1,transparent 18%,transparent 80%,#0008)}
+.hud{position:absolute;inset:0;pointer-events:none;z-index:3}
+.hud .top{position:absolute;inset:0 0 auto 0;height:84px;background:linear-gradient(180deg,#000c,transparent);transition:opacity .35s}
+.hud .hb{position:absolute;pointer-events:auto;transition:opacity .35s,transform .35s,background .2s,border-color .2s;background:#0b0b12cc;backdrop-filter:blur(8px);border:1px solid #ffffff2a;color:var(--txt);border-radius:12px;padding:9px 16px;font-size:14px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.hud .hb:hover{border-color:var(--gold);color:var(--gold)}
+.hud .dl{top:14px;right:14px;background:linear-gradient(135deg,var(--gold),#b9822f);color:#1a1204;border:0;font-weight:800}
+.hud .dl:hover{color:#1a1204;filter:brightness(1.1)}
+.hud .dl.off{opacity:.35!important;pointer-events:none}
+.hud .fs{top:14px;left:14px}
+.hud .nav{top:50%;width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;font-size:18px;margin-top:-23px}
+.hud .nav.p{right:14px}
+.hud .nav.n{left:14px}
+.hud .cap{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:13px;color:#fffc;transition:opacity .35s;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+.screen:not(.show) .hud .hb,.screen:not(.show) .hud .cap,.screen:not(.show) .hud .top{opacity:0}
+.screen:not(.show) .hud .nav.p{transform:translateX(10px)}
+.screen:not(.show) .hud .nav.n{transform:translateX(-10px)}
+.ph{text-align:center;color:var(--mut);padding:24px}
+.ph b{display:block;font-size:64px;color:var(--gold);opacity:.9;margin-bottom:8px}
+.ph p{margin:6px 0 0;font-size:14px}
+.floor{height:46px;margin:0 6%;background:radial-gradient(ellipse at 50% 0,#e8b85a2a,transparent 70%);filter:blur(6px)}
+.now{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:4px}
+.now h1{margin:4px 0 0;font-size:26px;font-weight:800}
+.tag{display:inline-block;font-size:12px;padding:3px 12px;border-radius:999px;border:1px solid var(--gold);color:var(--gold)}
+.ctrl{display:flex;gap:8px;flex-shrink:0}
+button{font:inherit;cursor:pointer}
+.btn{background:#14141d;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 16px;font-size:14px;transition:.2s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.main{background:linear-gradient(135deg,var(--gold),#b9822f);color:#1a1204;border:0;font-weight:800}
+.btn.main:hover{color:#1a1204;filter:brightness(1.1)}
+aside{background:linear-gradient(180deg,#12121b,#0c0c13);border:1px solid var(--line);border-radius:18px;padding:16px;max-height:calc(100vh - 130px);position:sticky;top:20px;display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{background:none;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 14px;font-size:13px}
+.tab.on{background:var(--gold);color:#1a1204;border-color:var(--gold);font-weight:800}
+.list{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-left:4px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.ch{font-size:12px;color:var(--mut);margin:10px 4px 2px;letter-spacing:.5px}
+.item{display:flex;align-items:center;gap:12px;text-align:right;background:#0f0f17;border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--txt);transition:.2s;width:100%}
+.item:hover{transform:translateX(-3px);border-color:#4a4a60}
+.item.on{border-color:var(--gold);background:linear-gradient(90deg,#e8b85a18,#0f0f17)}
+.num{min-width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;background:#1a1a26;color:var(--gold);direction:ltr}
+.item.on .num{background:var(--gold);color:#1a1204}
+.meta{flex:1;min-width:0}
+.meta b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{font-size:12px;color:var(--mut)}
+.seen{width:9px;height:9px;border-radius:50%;background:#2c2c3a}
+.seen.y{background:#3ec97b;box-shadow:0 0 8px #3ec97b}
+.empty{color:var(--mut);text-align:center;padding:24px;font-size:14px}
+@media(max-width:980px){main{grid-template-columns:1fr;padding:18px}aside{position:static;max-height:none}.now{flex-direction:column}.now h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>▶</i><div>سینمای آموزش<small id="sub">فایل‌های آموزشی دوره</small></div></div>
+  <input class="search" id="q" placeholder="جستجوی عنوان یا شماره…">
+</header>
+<main>
+  <section class="hall">
+    <div class="curtain"></div>
+    <div class="screen show" id="screen"><div class="stage" id="stage"></div><div class="glow"></div>
+      <div class="hud">
+        <div class="top"></div>
+        <a class="hb dl off" id="dl" download title="دانلود فایل">⬇ دانلود</a>
+        <div class="cap" id="cap"></div>
+        <button class="hb fs" id="fs" title="تمام‌صفحه">⛶ تمام‌صفحه</button>
+        <button class="hb nav p" id="prev" title="قبلی">▶</button>
+        <button class="hb nav n" id="next" title="بعدی">◀</button>
+      </div></div>
+    <div class="floor"></div>
+    <div class="now">
+      <div><span class="tag" id="tag"></span><h1 id="title"></h1></div>
+    </div>
+  </section>
+  <aside>
+    <div class="tabs" id="tabs"></div>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+<script>
+/* ===== فایل‌های خود را اینجا وارد کنید =====
+   id: شماره | title: عنوان | type: video / pdf / image | src: مسیر فایل در پوشه (مثلاً "files/1-1.mp4") */
+let FILES=[
+ {id:"1-1",title:"معرفی دوره و مسیر یادگیری",type:"video",src:""},
+ {id:"1-2",title:"جزوه فصل اول",type:"pdf",src:""},
+ {id:"1-3",title:"نمودار مفاهیم پایه",type:"image",src:""},
+ {id:"2-1",title:"آموزش گام‌به‌گام تمرین اول",type:"video",src:""},
+ {id:"2-2",title:"چک‌لیست تمرین‌ها",type:"pdf",src:""},
+ {id:"2-3",title:"نمونه خروجی نهایی",type:"image",src:""}
+];
+const L={video:"ویدیو",pdf:"PDF",image:"تصویر"},I={video:"🎬",pdf:"📄",image:"🖼"};
+const fa=s=>s.replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+let cur=0,flt="all",seen={};
+const CID=(new URLSearchParams(location.search).get("id")||location.hash.slice(1)||"").trim().replace(/[^\w\-]/g,"");
+try{seen=JSON.parse(localStorage.getItem("seen"+CID)||"{}")}catch(e){}
+const $=id=>document.getElementById(id);
+function vis(){const q=$("q").value.trim();return FILES.map((f,i)=>({f,i})).filter(({f})=>(flt==="all"||f.type===flt)&&(!q||(f.title+f.id).includes(q)))}
+function renderList(){
+  const v=vis();let h="",ch="";
+  v.forEach(({f,i})=>{const c=f.id.split("-")[0];
+    if(c!==ch){ch=c;h+=`<div class="ch">فصل ${fa(c)}</div>`}
+    h+=`<button class="item ${i===cur?"on":""}" data-i="${i}"><div class="num">${f.id}</div><div class="meta"><b>${f.title}</b><span>${I[f.type]} ${L[f.type]}</span></div><i class="seen ${seen[f.id]?"y":""}"></i></button>`});
+  $("list").innerHTML=h||'<div class="empty">موردی پیدا نشد</div>';
+}
+function play(i){
+  if(!FILES.length)return;cur=(i+FILES.length)%FILES.length;const f=FILES[cur],s=$("stage");
+  $("title").textContent=f.title;$("tag").textContent=`${fa(f.id)} · ${L[f.type]}`;
+  if(!f.src){s.innerHTML=`<div class="ph"><b>${I[f.type]}</b>${f.title}<p>مسیر فایل را در آرایه FILES وارد کنید</p></div>`}
+  else if(f.type==="video")s.innerHTML=`<video src="${f.src}" controls autoplay playsinline></video>`;
+  else if(f.type==="pdf")s.innerHTML=`<iframe src="${f.src}" title="${f.title}"></iframe>`;
+  else s.innerHTML=`<img src="${f.src}" alt="${f.title}">`;
+  const d=$("dl");if(f.src){d.href=f.src;d.setAttribute("download",f.src.split("/").pop());d.classList.remove("off")}else{d.removeAttribute("href");d.classList.add("off")}
+  $("cap").textContent=fa(f.id)+" · "+f.title;
+  seen[f.id]=1;try{localStorage.setItem("seen"+CID,JSON.stringify(seen))}catch(e){}
+  renderList();
+}
+$("tabs").innerHTML=[["all","همه"],["video","ویدیو"],["pdf","PDF"],["image","تصویر"]].map(([k,t])=>`<button class="tab ${k==="all"?"on":""}" data-k="${k}">${t}</button>`).join("");
+$("tabs").onclick=e=>{const k=e.target.dataset.k;if(!k)return;flt=k;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.k===k));renderList()};
+$("list").onclick=e=>{const b=e.target.closest(".item");if(b)play(+b.dataset.i)};
+$("q").oninput=renderList;
+$("next").onclick=()=>play(cur+1);$("prev").onclick=()=>play(cur-1);
+$("fs").onclick=()=>{const s=document.querySelector(".screen");try{s.requestFullscreen&&s.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")play(cur+1);if(e.key==="ArrowRight")play(cur-1)});
+const scr=$("screen");let tm;
+function wake(){scr.classList.add("show");clearTimeout(tm);tm=setTimeout(()=>scr.classList.remove("show"),2200)}
+scr.addEventListener("mousemove",wake);scr.addEventListener("touchstart",wake,{passive:true});
+scr.addEventListener("mouseleave",()=>{clearTimeout(tm);scr.classList.remove("show")});
+const guess=s=>/\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(s||"")?"video":/\.pdf(\?|$)/i.test(s||"")?"pdf":"image";
+async function boot(){
+  if(!CID){play(0);return}
+  const base=CID+"/";
+  try{
+    const r=await fetch(base+"data.json",{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    const arr=Array.isArray(j)?j:(j.files||j.items||[]);
+    if(!arr.length)throw new Error("empty");
+    if(j.title){document.title=j.title;$("sub").textContent=j.title}
+    FILES=arr.map((f,k)=>({id:String(f.id??f.number??(k+1)),title:f.title||f.name||"",type:f.type||guess(f.src),src:f.src?(/^(https?:|\/|data:)/i.test(f.src)?f.src:base+f.src):""}));
+    play(0);
+  }catch(e){
+    FILES=[];renderList();
+    $("title").textContent="فایل آموزشی پیدا نشد";$("tag").textContent="شماره "+fa(CID);
+    $("stage").innerHTML='<div class="ph"><b>⚠</b>فایل data.json در پوشه <span dir="ltr">'+CID+'/</span> پیدا نشد<p>مسیر پوشه و نام فایل را بررسی کنید؛ صفحه باید از روی سرور باز شود</p></div>';
+  }
+}
+boot();wake();
+</script>
+</body>
+</html>

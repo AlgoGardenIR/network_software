@@ -886,7 +886,7 @@ function goLesson(i){Object.keys(timers).forEach(id=>stopAutoExample(id));deckIn
 function navigate(d){goLesson(deckIndex+d);}
 function showAllLessons(){toast('در این نسخه حرکت فقط با دکمه‌های قبلی و بعدی انجام می‌شود.');}
 function updateProgress(){if(!deckSlides.length)return;document.getElementById('progressBar').style.width=((deckIndex+1)/deckSlides.length*100)+'%';document.getElementById('progressText').textContent=`${deckIndex+1} از ${deckSlides.length}`;}
-function openSimulator(){window.location.href='آزمایشگاه_فلوگوریتم_پودمان_سوم.html';}
+function openSimulator(){window.location.href='flowgorithm.html';}
 function toggleExamplePane(){/* پنل‌ها در نسخه ارائه همواره چهارگانه و هم‌زمان هستند. */}
 function showExampleAll(id){renderExampleTrace(id,0);}
 function hideExampleAll(id){pauseExample(id);}

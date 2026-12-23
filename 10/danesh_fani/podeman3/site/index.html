@@ -569,7 +569,7 @@ function renderLesson(){
 function goLesson(i){Object.keys(timers).forEach(id=>stopAutoExample(id));currentLesson=Math.max(0,Math.min(lessons.length-1,i));completed.add(currentLesson);renderLesson();}
 function navigate(d){goLesson(currentLesson+d)}
 function showAllLessons(){document.getElementById('lessonContent').innerHTML=`<section class="card"><h2>نقشه کامل پودمان</h2><p>هر عنوان یک صفحه آموزشی مستقل است. برای رفتن به صفحه بعد یا قبل از دکمه‌های پایین استفاده کنید. آزمایشگاه در صفحه‌ای جداگانه باز می‌شود.</p><div class="grid2">${lessons.map((l,i)=>`<button class="btn" style="text-align:right;padding:12px" onclick="goLesson(${i})"><b>${i+1}. ${l.icon} ${esc(l.title)}</b></button>`).join('')}</div><div class="btnrow"><button class="btn primary" onclick="openSimulator()">بازکردن آزمایشگاه فلوگوریتم</button></div></section>`;document.getElementById('lessonContent').scrollTop=0;}
-function openSimulator(){window.location.href='آزمایشگاه_فلوگوریتم_پودمان_سوم.html';}
+function openSimulator(){window.location.href='flowgorithm.html';}
 function updateProgress(){let pct=Math.round(completed.size/lessons.length*100);document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressText').textContent=pct+'٪ مطالعه';}
 function renderPractice(){
  practiceIndex=Math.max(0,Math.min(examples.length-1,practiceIndex));

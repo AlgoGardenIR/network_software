@@ -18,6 +18,6 @@
     { "id": "1" "title": "9- لیست پایتون: سازماندهی داده ها", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/9.mp4" },        
     { "id": "1", "title": "9-ساختار داده و لیست (list)", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/9.pdf" },    
     { "id": "1" "title": "10- متدهای افزودن به لیست ", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/10.mp4" },        
-    { "id": "1", "title": "10- متدهای افزودن به لیست", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/10.pdf" },  
+    { "id": "1", "title": "10- متدهای افزودن به لیست", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/10.pdf" }
   ]
 }

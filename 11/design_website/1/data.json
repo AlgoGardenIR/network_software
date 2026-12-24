@@ -7,6 +7,17 @@
     { "id": "1", "title": "3- مبانی پایتون:نظم و تورفتگی", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/3.mp4" },        
     { "id": "1", "title": "3- اصول ساختاری کدنویسی", "type": "image", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/3.png" },    
     { "id": "1", "title": "4- ویدیو print, end, len, f-string", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.mp4" },        
-    { "id": "1", "title": "4- اینفوگرافیک print, end, len, f-string", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.pdf" }
+    { "id": "1", "title": "4- اینفوگرافیک print, end, len, f-string", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/4.pdf" },
+    { "id": "1" "title": "5- مبانی پایتون: انواع داده", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/5.mp4" },        
+    { "id": "1", "title": "5- درک متغیرها و انواع داده در پایتون", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/5.pdf" },
+    { "id": "1" "title": "6- متغیرهای پایتون و pep8", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/6.mp4" },        
+    { "id": "1", "title": "6-قواعد نام گذاری و استاندارد pep8", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/6.pdf" },    
+    { "id": "1" "title": "7- پایتون: عملگرها و پایتون", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/7.mp4" },        
+    { "id": "1", "title": "7-عملگرها و محاسبات ساده", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/7.pdf" },
+    { "id": "1" "title": "8- سفر داده ها: منطق تبدل نوع", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/8.mp4" },            
+    { "id": "1" "title": "9- لیست پایتون: سازماندهی داده ها", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/9.mp4" },        
+    { "id": "1", "title": "9-ساختار داده و لیست (list)", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/9.pdf" },    
+    { "id": "1" "title": "10- متدهای افزودن به لیست ", "type": "video", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/10.mp4" },        
+    { "id": "1", "title": "10- متدهای افزودن به لیست", "type": "pdf", "src": "https://github.com/algoGardenir/educational-videos/releases/download/python-v1/10.pdf" }    
   ]
 }
